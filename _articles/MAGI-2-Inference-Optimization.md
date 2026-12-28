@@ -33,7 +33,7 @@ For further acceleration on long sequences, LightX2V provides a block-sparse Sag
 
 All measurements, including the **1.00×** baseline with the original Sage2 attention backend, come from LightX2V's optimized MAGI-2 inference pipeline. Each row reports the speedup for a single denoising step at the same video settings.
 
-| Resolution | FPS | Video duration | Original Sage2 | LightX2V dense | 80% sparsity | 95% sparsity |
+| Resolution | FPS | Video duration | Original Sage2 | Optimized Dense Sage2 | 80% sparsity | 95% sparsity |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 540p | 12.5 | 10 s | 1.00× | 1.11× | **1.55×** | 1.56× |
 | 540p | 12.5 | 30 s | 1.00× | 1.17× | **2.76×** | 3.47× |

@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "MAGI-2 Support in LightX2V: Long-Sequence Acceleration, End-to-End Optimization, and Multi-Platform Deployment"
-author: "LightX2V Team and Ascend MindIE-SD Team"
+author: "LightX2V Team, Ascend MindIE-SD Team, and BAAI"
 date: 2026-12-29
 tags: [MAGI-2, Audio-Video Generation, Sparse Attention, Quantization, Multi-Platform Deployment]
 ---
@@ -97,7 +97,7 @@ LightX2V separates hardware-specific code from the core inference engine through
 
 LightX2V's operator registries connect these interfaces to the active backend's native kernels. Shared templates handle weight loading and buffer management. This lets each backend optimize MAGI-2's attention and expert computation while reusing the model's denoising loop and scheduler.
 
-LightX2V delivered day-0 support for MAGI-2 on **NVIDIA, Ascend, Moore Threads, Hygon, MetaX, Cambricon, and Biren** hardware.
+LightX2V delivered day-0 support for MAGI-2 on **NVIDIA, Ascend, Moore Threads, Hygon, MetaX, Cambricon, and Biren** hardware. LightX2V also partnered with **BAAI** to enable MAGI-2 inference on **Kunlunxin and T-Head** accelerators through [FlagOS](https://github.com/flagos-ai).
 
 | Hardware | Presets |
 | --- | --- |

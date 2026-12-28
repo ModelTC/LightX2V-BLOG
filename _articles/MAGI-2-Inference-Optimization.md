@@ -131,4 +131,4 @@ All MAGI-2 inference code, launcher scripts, and platform presets are available 
 docker pull lightx2v/lightx2v:261230-torch211-cu130
 ```
 
-We welcome feedback and contributions from the community as we continue to expand model coverage and hardware support in LightX2V.
+We thank the SandAI team for open-sourcing MAGI-2 and will continue to support both training-free and training-based optimizations for the model in LightX2V.

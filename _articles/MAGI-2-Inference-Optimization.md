@@ -52,11 +52,20 @@ To fit diverse GPU memory capacities and interconnects, LightX2V coordinates par
 
 ## GPU Weight Residency
 
-With CPU offload, MAGI-2's large weight footprint puts heavy demands on CPU-to-GPU bandwidth. For short token sequences, each block does too little computation to hide these transfers, leaving the GPU waiting for the next block's weights.
+With CPU offload, MAGI-2 streams a large volume of weights to the GPU at every denoising step. Short sequences require less computation per block but the same volume of transfers. The GPU can finish one block before the next block's weights arrive.
 
-LightX2V keeps selected blocks' weights in GPU memory across denoising steps to reduce transfer volume. It **distributes resident MoE blocks evenly** throughout the network so that each resident block provides time to prefetch upcoming weights.
+LightX2V keeps selected blocks' weights in GPU memory across steps and **distributes resident MoE blocks evenly** throughout the network. This breaks up long runs of offloaded blocks. While the GPU executes a resident block, LightX2V can prefetch the next offloaded block's weights.
 
-For example, the FP8 presets for 8 H100 GPUs keep **25 of 40 blocks** resident (4 multimodal and 21 MoE). At each step, LightX2V fetches weights for only the remaining 15 blocks.
+The FP8 presets for 8 H100 GPUs keep **25 of 40 blocks** resident (all 4 multimodal blocks and 21 MoE blocks). Moving from 1 to 25 resident blocks cuts the number of blocks streamed per step **from 39 to 15**.
+
+We measured speedups relative to the **one-block baseline** at 540p and 12.5 fps with dense Triton Sage2. Each configuration ran once after warmup with four T2AV denoising steps.
+
+| Requested duration | Valid tokens | DiT denoising speedup | End-to-end speedup |
+| --- | ---: | ---: | ---: |
+| 10 s | 57,802 | **2.23×** | **1.66×** |
+| 30 s | 171,566 | **1.06×** | **1.05×** |
+
+The 30-second request had nearly three times as many tokens, giving the GPU more time to overlap computation with weight transfers even in the baseline. This helps explain why the shorter request benefited more from weight residency.
 
 ---
 

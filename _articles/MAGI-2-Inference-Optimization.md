@@ -91,7 +91,7 @@ On Ascend 950 NPUs, LightX2V uses MindIE-SD to accelerate expert execution and l
 
 ---
 
-## MAGI-2 Inference Architecture and Hardware Backends
+## MAGI-2 Hardware Backends
 
 LightX2V supports MAGI-2 on **seven accelerator platforms** through `lightx2v_platform`. At startup, this layer loads the backend selected by `PLATFORM`. Each backend can provide hardware-specific implementations of attention, expert computation, and weight loading. The MAGI-2 runner coordinates input encoding, audio-video denoising, and decoding.
 

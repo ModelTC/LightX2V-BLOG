@@ -91,19 +91,20 @@ On Ascend 950 NPUs, LightX2V uses MindIE-SD to accelerate expert execution and l
 
 ---
 
-## Unified Multi-Platform Support
+## Multi-Platform Support
 
-Through the unified platform abstraction layer (`lightx2v_platform`) and hardware-specific presets under `configs/magi2/platforms/`, LightX2V supports MAGI-2 inference across **seven accelerator platforms**:
+LightX2V supports MAGI-2 inference across **seven accelerator platforms**. Set `--config_json` to the preset for your hardware and weights.
 
-| Platform | Key Backend Integration & Presets |
+| Hardware | Presets |
 | --- | --- |
-| **NVIDIA (H100 / RTX 5090)** | FA3, dense/sparse Triton Sage2, BF16/FP8 presets on H100; BF16/FP8 and NVFP4 attention & grouped MoE on RTX 5090, with prebuilt Docker image support |
-| **Ascend 950 NPU** | MindIE-SD fused multi-head MoE (`BF16`, `W8A8`, `MXFP8`, `MXFP4`), MindIE & RainFusion BF16/FP8 presets, fast checkpoint reader, and offline quantized weight loading |
-| **Moore Threads S5000 (MUSA)** | MUSA kernels, offline per-channel FP8 weight loading, BF16/FP8 block offload presets, and TurboVAE integration |
-| **Hygon BW1000 (DCU)** | Custom attention, transport, MoE, and offload paths, with 8-DCU BF16 and 8/16-DCU resident service presets |
-| **MetaX C500** | 16-GPU SP16+EP16 topology, mcTLASS MoE kernels, custom attention mesh, and block offload |
-| **Cambricon MLU590** | MLU FlashAttention, grouped MoE, packed expert weights, `safetensors` prefetching, and staged block offload |
-| **Biren BR166M (SUPA)** | 8-GPU SP8+EP8 inference, SUPA-specific kernels, TurboVAE integration, and 540p/12.5fps & 720p/25fps presets |
+| H100 80 GB | [BF16 + FA3](https://github.com/ModelTC/LightX2V/blob/main/configs/magi2/h100/magi2_h100_8gpu_sp8_ep8_offload.json) · [FP8 + FA3](https://github.com/ModelTC/LightX2V/blob/main/configs/magi2/h100/magi2_h100_8gpu_sp8_ep8_fp8_offload.json) · [FP8 + Triton Sage2](https://github.com/ModelTC/LightX2V/blob/main/configs/magi2/h100/magi2_h100_8gpu_sp8_ep8_fp8_sage_attn2_triton.json) · [FP8 + Sparse Sage2](https://github.com/ModelTC/LightX2V/blob/main/configs/magi2/h100/magi2_h100_8gpu_sp8_ep8_fp8_sage_attn2_sparse.json) |
+| RTX 5090 32 GB | [BF16](https://github.com/ModelTC/LightX2V/blob/main/configs/magi2/5090/magi2_5090_8gpu_sp8_ep8_bf16.json) · [FP8](https://github.com/ModelTC/LightX2V/blob/main/configs/magi2/5090/magi2_5090_8gpu_sp8_ep8_fp8.json) · [NVFP4 attention](https://github.com/ModelTC/LightX2V/blob/main/configs/magi2/5090/magi2_5090_8gpu_sp8_ep8_nvfp4.json) |
+| Ascend 950 NPU | [MindIE](https://github.com/ModelTC/LightX2V/blob/main/configs/magi2/platforms/ascend_npu/magi2_npu_sp8_ep8_mindie.json) · [MindIE BF16](https://github.com/ModelTC/LightX2V/blob/main/configs/magi2/platforms/ascend_npu/magi2_npu_sp8_ep8_mindie_bf16.json) · [MindIE W8A8](https://github.com/ModelTC/LightX2V/blob/main/configs/magi2/platforms/ascend_npu/magi2_npu_sp8_ep8_mindie_w8a8.json) · [RainFusion BF16](https://github.com/ModelTC/LightX2V/blob/main/configs/magi2/platforms/ascend_npu/magi2_npu_sp8_ep8_mindie_rainfusion_bf16.json) · [RainFusion FP8](https://github.com/ModelTC/LightX2V/blob/main/configs/magi2/platforms/ascend_npu/magi2_npu_sp8_ep8_mindie_rainfusion_fp8.json) |
+| Moore Threads S5000 | [BF16 offload](https://github.com/ModelTC/LightX2V/blob/main/configs/magi2/platforms/musa_s5000/magi2_8gpu_sp8_ep8_musa_offload.json) · [FP8](https://github.com/ModelTC/LightX2V/blob/main/configs/magi2/platforms/musa_s5000/magi2_8gpu_sp8_ep8_musa_fp8.json) · [FP8 offload](https://github.com/ModelTC/LightX2V/blob/main/configs/magi2/platforms/musa_s5000/magi2_8gpu_sp8_ep8_musa_fp8_offload.json) |
+| Hygon BW1000 | [8 DCUs, BF16](https://github.com/ModelTC/LightX2V/blob/main/configs/magi2/platforms/hygon_bw1000/magi2_bw1000_8gpu_sp8_ep8_bf16.json) · [8 DCUs, resident service](https://github.com/ModelTC/LightX2V/blob/main/configs/magi2/platforms/hygon_bw1000/magi2_bw1000_8gpu_resident.json) · [16 DCUs, resident service](https://github.com/ModelTC/LightX2V/blob/main/configs/magi2/platforms/hygon_bw1000/magi2_bw1000_16gpu_resident.json) |
+| MetaX C500 | [BF16](https://github.com/ModelTC/LightX2V/blob/main/configs/magi2/platforms/metax_c500/magi2_c500_16gpu_sp16_ep16_offload.json) |
+| Cambricon MLU590 | [BF16 offload](https://github.com/ModelTC/LightX2V/blob/main/configs/magi2/platforms/mlu590/magi2_8gpu.json) |
+| Biren BR166M | [540p / 12.5 fps](https://github.com/ModelTC/LightX2V/blob/main/configs/magi2/platforms/biren_br166m/magi2_biren_8gpu_sp8_ep8_540p_12p5hz.json) · [720p / 25 fps](https://github.com/ModelTC/LightX2V/blob/main/configs/magi2/platforms/biren_br166m/magi2_biren_8gpu_sp8_ep8_720p_25hz.json) |
 
 ---
 

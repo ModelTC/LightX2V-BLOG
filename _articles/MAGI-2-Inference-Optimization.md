@@ -6,7 +6,7 @@ date: 2026-12-29
 tags: [MAGI-2, Audio-Video Generation, Sparse Attention, Quantization, Multi-Platform Deployment]
 ---
 
-**LightX2V** now provides full inference support for **MAGI-2**, covering end-to-end joint audio-video generation across **text-to-audio-video (T2AV)**, **first-frame image-to-audio-video (I2AV)**, and **multimodal reference generation**. Built-in output presets cover common configurations such as 540p at 12.5 fps and 720p at 25 fps across multiple aspect ratios, with both CLI launchers and an HTTP server ready for deployment.
+**LightX2V** now provides full inference support for **[MAGI-2](https://huggingface.co/sand-ai/MAGI-2)**, covering end-to-end joint audio-video generation across **text-to-audio-video (T2AV)**, **first-frame image-to-audio-video (I2AV)**, and **multimodal reference generation**. Built-in output presets cover common configurations such as 540p at 12.5 fps and 720p at 25 fps across multiple aspect ratios, with both CLI launchers and an HTTP server ready for deployment.
 
 Long-duration audio-video generation with MAGI-2 introduces several practical inference bottlenecks: quadratic attention cost over long multimodal token sequences, multi-head MoE routing and communication overhead, large model weight memory footprints, and diverse hardware deployment requirements. LightX2V addresses these challenges across four layers: H100 attention kernels, model-specific operator fusion and low-bit precision, distributed and memory scheduling, and unified multi-platform support.
 

@@ -29,6 +29,19 @@ For further acceleration on long sequences, LightX2V provides a block-sparse Sag
 - **Modality Protection and Fixed-Budget Block Selection**: After the Ulysses sequence-to-head exchange, the selector reads the exact `[video, audio, text, references]` lengths of the request and always protects text, audio, reference blocks, and the final physical tile so semantic conditioning and audio-video alignment remain intact. For the much longer video segment, it reuses the Smooth-K mean to pool and score candidate tiles, selecting top-weighted KV blocks under a fixed sparsity budget.
 - **Compact-Index Sparse Execution**: Each CTA consumes a compact list of selected KV tile indices inside a block-sparse H100 Gluon kernel, substantially reducing attention computation while preserving visual and temporal stability.
 
+### Per-Step Denoising Speedup on H100
+
+Each row shows the speedup for a single MAGI-2 denoising step relative to the original Sage2 implementation (**1.00×**) at the same video settings.
+
+| Resolution | FPS | Video duration | Original Sage2 | LightX2V dense | 80% sparsity | 95% sparsity |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 540p | 12.5 | 10 s | 1.00× | 1.11× | **1.55×** | 1.56× |
+| 540p | 12.5 | 30 s | 1.00× | 1.17× | **2.76×** | 3.47× |
+| 720p | 25 | 10 s | 1.00× | 1.18× | **3.12×** | 4.63× |
+| 720p | 25 | 30 s | 1.00× | 1.37× | **4.81×** | 10.21× |
+
+For 10-second clips at 540p, increasing sparsity from the default 80% to 95% changed the per-step speedup only slightly, from 1.55× to 1.56×. For 30-second clips at 720p and 25 fps, the speedup rose from **4.81×** to **10.21×**.
+
 ---
 
 ## MAGI-2 Operator Fusion and Low-Bit Precision

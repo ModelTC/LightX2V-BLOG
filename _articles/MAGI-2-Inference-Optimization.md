@@ -84,25 +84,22 @@ The 30-second request had nearly three times as many tokens, giving the GPU more
 
 ## MAGI-2 Acceleration on Ascend 950
 
-On Ascend 950 NPUs, LightX2V combines MindIE-SD's sparse attention and fused expert execution with mixed-precision weights to accelerate each denoising step.
+### Four-Stage Fusion Across the MHMoE Pipeline
 
-### EagleQBSA for Block-Sparse Attention
+MAGI-2's multi-head mixture of experts (MHMoE) splits each token's representation into subspaces and routes each head independently. Each head activates only a small subset of experts, so model capacity can grow without a proportional increase in computation per token. This fine-grained routing also creates many small operations. Running them separately adds scheduling overhead and requires repeated reads and writes of intermediate results.
 
-RainFusion pools queries, keys, and values in groups of 128 tokens. It uses these summaries to select which key/value blocks each query block attends to. Its default mask targets **80% sparsity** while retaining first-frame, audio, text, and reference blocks.
+MindIE-SD fuses operators in four stages across the MHMoE pipeline, from input preparation through routing and expert computation to output processing. It uses **head parallelism** to distribute work across Ascend 950 NPUs and overlaps communication with computation. Within each NPU, **Cube–Vector fusion** coordinates matrix and vector operations. Together, these techniques reduce redundant memory traffic and lower end-to-end latency.
 
-The optional **EagleQBSA** backend quantizes queries and keys to INT8 per block and values to FP8 per channel. Its sparse attention kernel folds each head's learned attention sink into the softmax denominator, eliminating an intermediate log-sum-exp write and a separate pass to rescale the output.
+### EagleQBSA for Long-Sequence Attention
 
-### Full-Path MHMoE Fusion
+Higher resolutions and longer videos increase the number of query–key pairs in dense attention. MindIE-SD's EagleQBSA combines **block sparsity** with **mixed-precision quantization** to skip less relevant attention blocks and accelerate matrix multiplication on the remaining blocks.
 
-In MAGI-2's multi-head mixture-of-experts (MHMoE) layers, each of the 16 heads selects 8 of 256 experts per token. MindIE-SD fuses head splitting, routing, expert computation, and head merging into one forward call. This includes the shared expert and the separate video, audio, and text experts.
+Sparse block selection can amplify quantization error. EagleQBSA exploits the spatial and temporal locality of video tokens to choose how it quantizes each operand.
 
-LightX2V prepares each layer's weights once and reuses them across denoising steps. With head parallelism, it can also gather token counts once per step and reuse them across layers, reducing repeated communication and host synchronization.
+- **Queries and keys (Q, K)** tend to cluster within local blocks, so EagleQBSA quantizes them to **INT8 per block** for the QKᵀ product.
+- **Values (V)** are more dispersed and span a wider dynamic range. EagleQBSA quantizes them to **FP8 per channel** and converts the softmax probabilities (P) to FP8 for the PV product.
 
-### Low-Precision Quantization
-
-The mixed-precision path uses **MXFP4 (W4A4)** for routed experts and **MXFP8 (W8A8)** for shared and modality-specific experts. Packing 32 routed expert weights into 16 bytes plus a one-byte scale reduces their storage from 64 bytes in BF16 to **17 bytes**, cutting memory traffic during expert computation.
-
-The head split and merge projections stay in BF16. LightX2V can independently enable MXFP8 for the attention layer's QKV and output projections.
+To keep softmax from becoming a bottleneck, EagleQBSA transposes attention scores as they move from the Cube unit to the Vector unit. It replaces row-wise reductions with pairwise reductions across multiple columns in parallel. Bitwise operations approximate the FP16-to-FP8 conversion, reducing the cost of preparing P for the PV product.
 
 ---
 

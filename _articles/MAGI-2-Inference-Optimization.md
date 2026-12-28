@@ -93,7 +93,7 @@ On Ascend 950 NPUs, LightX2V uses MindIE-SD to accelerate expert execution and l
 
 ## Bringing MAGI-2 to More Accelerator Platforms
 
-LightX2V separates hardware-specific code from the core inference engine through `lightx2v_platform`. Its **device layer** handles accelerator initialization and distributed communication. Its **operator layer** defines common interfaces for attention, quantized matrix multiplication, normalization, and rotary position embeddings.
+LightX2V separates hardware-specific code from the core inference engine through `lightx2v_platform`. Its **device abstractions** initialize accelerators and set up distributed communication. The inference engine uses common **operator interfaces** for attention, quantized matrix multiplication, normalization, and rotary position embeddings.
 
 LightX2V's operator registries connect these interfaces to the active backend's native kernels. Shared templates handle weight loading and buffer management. This lets each backend optimize MAGI-2's attention and expert computation while reusing the model's denoising loop and scheduler.
 

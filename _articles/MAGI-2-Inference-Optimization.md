@@ -82,6 +82,30 @@ The 30-second request had nearly three times as many tokens, giving the GPU more
 
 ---
 
+## MAGI-2 Acceleration on Ascend 950
+
+On Ascend 950 NPUs, LightX2V combines MindIE-SD's sparse attention and fused expert execution with mixed-precision weights to accelerate each denoising step.
+
+### EagleQBSA for Block-Sparse Attention
+
+RainFusion pools queries, keys, and values in groups of 128 tokens. It uses these summaries to select which key/value blocks each query block attends to. Its default mask targets **80% sparsity** while retaining first-frame, audio, text, and reference blocks.
+
+The optional **EagleQBSA** backend quantizes queries and keys to INT8 per block and values to FP8 per channel. Its sparse attention kernel folds each head's learned attention sink into the softmax denominator, eliminating an intermediate log-sum-exp write and a separate pass to rescale the output.
+
+### Full-Path MHMoE Fusion
+
+In MAGI-2's multi-head mixture-of-experts (MHMoE) layers, each of the 16 heads selects 8 of 256 experts per token. MindIE-SD fuses head splitting, routing, expert computation, and head merging into one forward call. This includes the shared expert and the separate video, audio, and text experts.
+
+LightX2V prepares each layer's weights once and reuses them across denoising steps. With head parallelism, it can also gather token counts once per step and reuse them across layers, reducing repeated communication and host synchronization.
+
+### Low-Precision Quantization
+
+The mixed-precision path uses **MXFP4 (W4A4)** for routed experts and **MXFP8 (W8A8)** for shared and modality-specific experts. Packing 32 routed expert weights into 16 bytes plus a one-byte scale reduces their storage from 64 bytes in BF16 to **17 bytes**, cutting memory traffic during expert computation.
+
+The head split and merge projections stay in BF16. LightX2V can independently enable MXFP8 for the attention layer's QKV and output projections.
+
+---
+
 ## Unified Multi-Platform Support
 
 Through the unified platform abstraction layer (`lightx2v_platform`) and hardware-specific presets under `configs/magi2/platforms/`, LightX2V supports MAGI-2 inference across **seven accelerator platforms**:

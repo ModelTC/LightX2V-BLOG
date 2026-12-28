@@ -97,6 +97,8 @@ LightX2V separates hardware-specific code from the core inference engine through
 
 LightX2V's operator registries connect these interfaces to the active backend's native kernels. Shared templates handle weight loading and buffer management. This lets each backend optimize MAGI-2's attention and expert computation while reusing the model's denoising loop and scheduler.
 
+LightX2V delivered day-0 support for MAGI-2 on **NVIDIA, Ascend, Moore Threads, Hygon, MetaX, Cambricon, and Biren** hardware.
+
 | Hardware | Presets |
 | --- | --- |
 | H100 80 GB | [BF16 + FA3](https://github.com/ModelTC/LightX2V/blob/main/configs/magi2/h100/magi2_h100_8gpu_sp8_ep8_offload.json) · [FP8 + FA3](https://github.com/ModelTC/LightX2V/blob/main/configs/magi2/h100/magi2_h100_8gpu_sp8_ep8_fp8_offload.json) · [FP8 + Triton Sage2](https://github.com/ModelTC/LightX2V/blob/main/configs/magi2/h100/magi2_h100_8gpu_sp8_ep8_fp8_sage_attn2_triton.json) · [FP8 + Sparse Sage2](https://github.com/ModelTC/LightX2V/blob/main/configs/magi2/h100/magi2_h100_8gpu_sp8_ep8_fp8_sage_attn2_sparse.json) |

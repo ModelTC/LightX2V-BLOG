@@ -31,7 +31,7 @@ For further acceleration on long sequences, LightX2V provides a block-sparse Sag
 
 ### Per-Step Denoising Speedup on H100
 
-Each row shows the speedup for a single MAGI-2 denoising step relative to the original Sage2 implementation (**1.00×**) at the same video settings.
+All measurements, including the **1.00×** baseline with the original Sage2 attention backend, come from LightX2V's optimized MAGI-2 inference pipeline. Each row reports the speedup for a single denoising step at the same video settings.
 
 | Resolution | FPS | Video duration | Original Sage2 | LightX2V dense | 80% sparsity | 95% sparsity |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |

@@ -52,7 +52,11 @@ To fit diverse GPU memory capacities and interconnects, LightX2V coordinates par
 
 ## GPU Weight Residency
 
-With CPU offload, MAGI-2's large weight footprint puts heavy demands on CPU-to-GPU bandwidth. For short token sequences, each block does too little computation to hide the transfer of the next block's weights. LightX2V reduces these stalls by **keeping the weights of evenly spaced MoE blocks on the GPU** across denoising steps.
+With CPU offload, MAGI-2's large weight footprint puts heavy demands on CPU-to-GPU bandwidth. For short token sequences, each block does too little computation to hide these transfers, leaving the GPU waiting for the next block's weights.
+
+LightX2V keeps selected blocks' weights in GPU memory across denoising steps to reduce transfer volume. It **distributes resident MoE blocks evenly** throughout the network so that each resident block provides time to prefetch upcoming weights.
+
+For example, the FP8 presets for 8 H100 GPUs keep **25 of 40 blocks** resident (4 multimodal and 21 MoE). At each step, LightX2V fetches weights for only the remaining 15 blocks.
 
 ---
 

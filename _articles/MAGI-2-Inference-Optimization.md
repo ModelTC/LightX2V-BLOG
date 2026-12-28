@@ -63,7 +63,7 @@ To fit diverse GPU memory capacities and interconnects, LightX2V coordinates par
 
 ---
 
-## GPU Weight Residency
+## Accelerating Short-Sequence Inference with GPU Weight Residency
 
 With CPU offload, MAGI-2 streams a large volume of weights to the GPU at every denoising step. Short sequences require less computation per block but the same volume of transfers. The GPU can finish one block before the next block's weights arrive.
 

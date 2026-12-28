@@ -2,7 +2,7 @@
 layout: post
 title: "MAGI-2 Support in LightX2V: Long-Sequence Acceleration, End-to-End Optimization, and Multi-Platform Deployment"
 author: "LightX2V Team and Ascend MindIE-SD Team"
-date: 2026-12-28
+date: 2026-12-29
 tags: [MAGI-2, Audio-Video Generation, Sparse Attention, Quantization, Multi-Platform Deployment]
 ---
 

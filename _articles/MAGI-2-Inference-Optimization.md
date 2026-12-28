@@ -91,11 +91,11 @@ On Ascend 950 NPUs, LightX2V uses MindIE-SD to accelerate expert execution and l
 
 ---
 
-## One MAGI-2 Pipeline, Seven Accelerator Platforms
+## MAGI-2 Inference Architecture and Hardware Backends
 
-LightX2V uses a shared MAGI-2 runner to coordinate input encoding, joint audio-video denoising, and decoding. At startup, `lightx2v_platform` loads the backend selected by `PLATFORM`. Each backend can override operations such as attention, expert execution, and weight loading while reusing the rest of the pipeline.
+LightX2V supports MAGI-2 on **seven accelerator platforms** through `lightx2v_platform`. At startup, this layer loads the backend selected by `PLATFORM`. Each backend can provide hardware-specific implementations of attention, expert computation, and weight loading. The MAGI-2 runner coordinates input encoding, audio-video denoising, and decoding.
 
-For example, the same denoising loop can run Triton Sage2 on NVIDIA H100 or MindIE-SD's RainFusion attention on Ascend 950. Use `--config_json` to select a preset for your hardware, precision, and parallelism settings.
+For example, NVIDIA H100 supports Triton Sage2, while Ascend 950 supports MindIE-SD's RainFusion attention. Use `--config_json` to select a preset for your hardware, precision, and parallelism settings.
 
 | Hardware | Presets |
 | --- | --- |

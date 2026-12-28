@@ -50,6 +50,18 @@ To fit diverse GPU memory capacities and interconnects, LightX2V coordinates par
 
 ---
 
+## GPU Weight Residency
+
+MAGI-2 reuses the weights of all 40 transformer blocks at every denoising step. With block-level CPU offload, `offload_resident_blocks` sets how many blocks keep their weights in GPU memory across steps. Keeping more weights on the GPU reduces CPU-to-GPU transfers. For longer or higher-resolution videos, leave enough GPU memory for larger activations and temporary buffers.
+
+The FP8 presets for 8 H100 GPUs keep **25 blocks** resident, including all 4 multimodal blocks and 21 evenly spaced MoE blocks out of 36. The input and output adapters stay resident separately via `pre_post_resident`.
+
+With 25 blocks resident, LightX2V fetches weights for **15 blocks per step**, down from 39 with one resident block. LightX2V uses two reusable GPU buffers for the remaining MoE blocks. While the GPU computes with weights in one buffer, a dedicated stream prefetches the next set of weights from pinned CPU memory into the other.
+
+Shorter sequences leave less time to hide transfers behind computation. In a four-step T2AV benchmark at 540p and 12.5 fps, increasing residency from 1 to 25 blocks yielded an end-to-end speedup of **1.66× for 10-second clips** and **1.05× for 30-second clips**. We measured each configuration once after warmup on 8 H100 GPUs with FP8 weights and dense Triton Sage2.
+
+---
+
 ## Unified Multi-Platform Support
 
 Through the unified platform abstraction layer (`lightx2v_platform`) and hardware-specific presets under `configs/magi2/platforms/`, LightX2V supports MAGI-2 inference across **seven accelerator platforms**:

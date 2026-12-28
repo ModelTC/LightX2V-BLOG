@@ -66,6 +66,22 @@ Through the unified platform abstraction layer (`lightx2v_platform`) and hardwar
 
 ---
 
+## Progressive Resolution Inference Experiment
+
+In a small T2AV experiment, we tested how much we could speed up 720p generation by doing most of the denoising at 540p. Each run produced a 10-second video with audio at 25 fps.
+
+| Method | First pass (16 steps) | 720p refinement | End-to-end speedup |
+| --- | --- | --- | ---: |
+| Baseline | 720p at 25 fps | — | 1.00× |
+| Super-resolution only | 540p at 25 fps | 4 steps at 25 fps | **1.63×** |
+| Super-resolution + frame interpolation | 540p at 12.5 fps | 4 steps at 25 fps | **2.27×** |
+
+For both progressive variants, we decoded the 540p video and used bilinear interpolation to resize each frame from 896 × 512 to 1280 × 720. For the 12.5 fps variant, we also used RIFE 4.26 to double the frame rate. We then re-encoded the video with the Wan2.2 VAE, added noise to the video and audio latents, and repeated steps 13–16 of the original schedule at 720p.
+
+We measured each method once after warmup on 8 NVIDIA H100 GPUs using the same prompt and seed, FP8 weights, dense Triton Sage2, and 25 GPU-resident transformer blocks.
+
+---
+
 ## Getting Started
 
 All MAGI-2 inference code, launcher scripts, and platform presets are available in the [LightX2V repository](https://github.com/ModelTC/LightX2V) (see [`scripts/magi2/README.md`](https://github.com/ModelTC/LightX2V/blob/main/scripts/magi2/README.md) for weight downloads and per-platform commands). For 8-GPU NVIDIA setups (PyTorch 2.11+ and Triton 3.6+), you can pull the official Docker image directly:

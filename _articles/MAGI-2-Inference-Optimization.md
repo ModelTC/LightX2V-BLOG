@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "MAGI-2 Support in LightX2V: Long-Sequence Acceleration, End-to-End Optimization, and Multi-Platform Deployment"
-author: "LightX2V Team, Ascend MindIE-SD Team, and BAAI"
+author: "LightX2V Team, Ascend MindIE-SD Team, and BAAI FlagOS Team"
 date: 2026-12-29
 tags: [MAGI-2, Audio-Video Generation, Sparse Attention, Quantization, Multi-Platform Deployment]
 ---
@@ -88,6 +88,19 @@ On Ascend 950 NPUs, LightX2V uses MindIE-SD to accelerate expert execution and l
 
 - **Full-Path MHMoE Fusion** — MAGI-2's multi-head mixture of experts (MHMoE) routes each token independently in each head's subspace. Activating only a few experts per head lets model capacity grow without a proportional increase in computation per token. This fine-grained routing introduces many small operations that add scheduling overhead and memory traffic. MindIE-SD fuses operators in four stages across input preparation, routing, expert computation, and output processing. It uses head parallelism to distribute work across NPUs, overlaps communication with computation, and applies Cube–Vector fusion to reduce memory traffic and end-to-end latency.
 - **EagleQBSA for Long-Sequence Attention** — EagleQBSA skips less relevant attention blocks and uses mixed precision for the remaining blocks. Sparse selection can amplify quantization error, so EagleQBSA exploits the spatial and temporal locality of video tokens. Queries and keys cluster within local blocks and use per-block INT8 for QKᵀ. Values are more dispersed and span a wider dynamic range, so EagleQBSA quantizes them to FP8 per channel. It also casts the softmax probabilities (P) to FP8 for the PV product. To accelerate softmax, the kernel transposes scores during transfer from the Cube unit to the Vector unit and replaces row-wise reductions with parallel pairwise reductions across multiple columns. A bitwise approximation speeds up FP16-to-FP8 conversion.
+
+---
+
+## Scaling Long-Sequence Inference with Context Parallelism Across H100 Nodes
+
+[FlagOS](https://github.com/flagos-ai) uses **context parallelism (CP)** to split each sequence across two H100 nodes. Ulysses all-to-all traffic stays within each node, while MoE experts span all 16 GPUs. CP speeds up dense attention but leaves less computation to overlap with communication in other layers.
+
+- **Cross-Node Dense Attention** — After the Ulysses exchange, each GPU keeps its queries local and gathers matching key and value heads from its peer in one collective. FlashAttention-3 (FA3) uses valid sequence lengths to exclude padding from the softmax. We reuse FA3's FP32 log-sum-exp output to preserve MAGI-2's learned attention sink without a dummy token or a full attention matrix.
+- **Fewer MoE Exchanges** — Larger token chunks require fewer round trips to the experts. To make room, FlagOS keeps routed expert shards on the GPU and offloads shared-expert, head-split, and head-merge projection weights to pinned host memory. A copy stream prefetches the next layer's weights into alternating GPU buffers. CUDA events prevent premature reuse.
+
+Across 30 matched I2AV requests, these optimizations cut total generation time by **21.5%** and reduced P95 latency **from 197 s to 153 s**. Both runs used the same **16 H100 GPUs** (`CP2/SP8/EP16`), inputs, and seeds. Each request generated a 10-second 720p video at 25 fps with BF16 precision and 16 denoising steps.
+
+In a separate test on **Moore Threads S5000** with about 58,000 tokens, dense attention latency fell from **310–313 ms to about 27 ms**.
 
 ---
 
